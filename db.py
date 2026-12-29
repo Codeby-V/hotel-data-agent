@@ -5,8 +5,12 @@ import duckdb
 DATA = Path(__file__).parent / "data"
 
 
-def get_connection():
-    """Return a DuckDB connection with the analysis views already created."""
+def get_connection(lock=False):
+    """Return a DuckDB connection with the analysis views already created.
+
+    With lock=True, the data is copied into tables and the connection can no
+    longer read files, so a query cannot reach anything outside the data.
+    """
     con = duckdb.connect()
 
     con.sql(f"""CREATE VIEW occupancy AS
@@ -38,4 +42,14 @@ def get_connection():
                FROM hotel_monthly
                WHERE NOT is_covid
                GROUP BY department_label""")
+
+    if lock:
+        con.sql("CREATE TABLE hotel_monthly_t AS SELECT * FROM hotel_monthly")
+        con.sql("CREATE TABLE department_profile_t AS SELECT * FROM department_profile")
+        for view in ["department_profile", "hotel_monthly", "occupancy", "nights", "departments"]:
+            con.sql(f"DROP VIEW {view}")
+        con.sql("ALTER TABLE hotel_monthly_t RENAME TO hotel_monthly")
+        con.sql("ALTER TABLE department_profile_t RENAME TO department_profile")
+        con.sql("SET enable_external_access = false")
+        con.sql("SET lock_configuration = true")
     return con
