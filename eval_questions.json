@@ -1,0 +1,12 @@
+[
+  {"question": "Which calendar month has the lowest average occupancy?", "expected": ["January", "42.2"]},
+  {"question": "What are the three quietest calendar months?", "expected": ["January", "December", "February"]},
+  {"question": "What is the average occupancy rate in August?", "expected": ["64.2"]},
+  {"question": "Which department has the lowest average occupancy?", "expected": ["Cantal", "38.2"]},
+  {"question": "Which department has the highest average occupancy?", "expected": ["Paris", "77.6"]},
+  {"question": "For how many departments is January the emptiest month?", "expected": ["60"]},
+  {"question": "In which year was the lowest month December instead of January?", "expected": ["2012"]},
+  {"question": "How many departments are in the data?", "expected": ["101"]},
+  {"question": "Over the whole period, which department with low occupancy and many nights has the most nights?", "expected": ["Hautes-Pyrenees"]},
+  {"question": "In the quiet months (November to March), which department with low occupancy and many nights has the most nights?", "expected": ["Alpes-Maritimes"]}
+]
