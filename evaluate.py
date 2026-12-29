@@ -21,7 +21,11 @@ def main():
     for item in questions:
         result = ask(item["question"])
         answer = normalize(result["answer"])
-        ok = all(normalize(expected) in answer for expected in item["expected"])
+        expected = item.get("expected", [])
+        expected_any = item.get("expected_any", [])
+        ok = all(normalize(word) in answer for word in expected)
+        if expected_any:
+            ok = ok and any(normalize(word) in answer for word in expected_any)
 
         passed += ok
         total_input += result["input_tokens"]
@@ -29,7 +33,7 @@ def main():
 
         print(f"{'PASS' if ok else 'FAIL'} | {result['steps']} steps | {item['question']}")
         if not ok:
-            print("   expected:", item["expected"])
+            print("   expected:", expected, "| at least one of:", expected_any)
             print("   got:     ", result["answer"])
 
     print(f"\nScore: {passed}/{len(questions)}")
