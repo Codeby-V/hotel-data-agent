@@ -48,3 +48,37 @@ def run_sql(query):
     if len(rows) > MAX_ROWS:
         lines.append(f"(truncated: only the first {MAX_ROWS} rows are shown)")
     return "\n".join(lines)
+
+METRICS = {
+    "occupancy_rate": "Percentage of rooms occupied in a department during a month (0 to 100). "
+                      "Averages count each department-month equally, whatever the size of the department.",
+    "nights": "nights_thousands: nights spent in a department during a month, in thousands. "
+              "Used as the size of the hotel market.",
+    "quiet_months": "Months with the lowest average occupancy_rate: January (42.2%), "
+                    "December (44.0%), February (46.6%). November to March is treated as the quiet period.",
+    "low_occupancy": "Average occupancy below the median across departments: "
+                     "53.9% over the whole period, 44.9% in November-March.",
+    "many_nights": "Average monthly nights above the median across departments: "
+                   "100.0 thousand over the whole period, 67.3 thousand in November-March.",
+    "is_covid": "True for 2020 and 2021, years with many missing values. "
+                "Usually excluded with NOT is_covid.",
+    "data_coverage": "2011-01 to 2026-10, 101 departments. 2026 is partial (to October). "
+                     "2020-2021 are patchy (is_covid).",
+}
+
+
+def lookup_metric(name):
+    """Return the definition of a term used in the data, or the list of known terms."""
+    key = name.strip().lower().replace(" ", "_").replace("-", "_")
+    if key in METRICS:
+        return METRICS[key]
+    matches = [term for term in METRICS if key in term or term in key]
+    if len(matches) == 1:
+        return METRICS[matches[0]]
+    return "Unknown term. Known terms: " + ", ".join(METRICS)
+
+from tools import lookup_metric
+
+print(lookup_metric("Low occupancy"))
+print(lookup_metric("covid"))
+print(lookup_metric("revenue"))
